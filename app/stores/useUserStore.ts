@@ -43,10 +43,10 @@ export const useUserStore = defineStore('user', () => {
   const isAdmin = computed(() => profile.value?.role === 'admin')
 
   return {
-    profile: readonly(profile),
-    loading: readonly(loading),
-    error: readonly(error),
-    isAdmin: readonly(isAdmin),
+    profile,
+    loading,
+    error,
+    isAdmin,
     fetchProfile,
     clearProfile
   }

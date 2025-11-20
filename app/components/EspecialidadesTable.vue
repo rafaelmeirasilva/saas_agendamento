@@ -39,6 +39,7 @@
               :disabled="!isAdmin"
               class="text-primary-600 hover:text-primary-700 mr-4 disabled:opacity-40 disabled:cursor-not-allowed"
               title="Editar"
+              @click="handleEdit(especialidade.id)"
             >
               <PencilIcon class="w-5 h-5" />
             </button>
@@ -46,6 +47,7 @@
               :disabled="!isAdmin"
               class="text-error-600 hover:text-error-700 disabled:opacity-40 disabled:cursor-not-allowed"
               title="Excluir"
+              @click="handleDelete(especialidade.id)"
             >
               <TrashIcon class="w-5 h-5" />
             </button>
@@ -71,4 +73,17 @@ const props = withDefaults(defineProps<Props>(), {
   error: null,
   isAdmin: false
 })
+
+const emit = defineEmits<{
+  edit: [id: number]
+  delete: [id: number]
+}>()
+
+const handleEdit = (id: number) => {
+  emit('edit', id)
+}
+
+const handleDelete = (id: number) => {
+  emit('delete', id)
+}
 </script>
