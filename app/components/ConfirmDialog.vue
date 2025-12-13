@@ -3,8 +3,8 @@
     :isOpen="isOpen"
     :title="title"
     size="sm"
-    confirmText="Confirmar"
-    cancelText="Cancelar"
+    :confirmText="confirmText"
+    :cancelText="cancelText"
     confirmVariant="danger"
     :loading="loading"
     @close="handleCancel"
@@ -21,11 +21,15 @@ interface Props {
   title?: string
   message: string
   loading?: boolean
+  confirmText?: string
+  cancelText?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   title: 'Confirmar ação',
-  loading: false
+  loading: false,
+  confirmText: 'Confirmar',
+  cancelText: 'Cancelar'
 })
 
 const emit = defineEmits<{
