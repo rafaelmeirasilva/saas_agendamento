@@ -23,14 +23,24 @@
       </div>
       
       <!-- Linha 2: Lista de Dias -->
-      <div class="px-6">
+      <div>
         <ListaDias :diasSemana="agendamentoStore.diasSemana" />
       </div>
     </div>
     
     <!-- Corpo - Conteúdo Principal -->
-    <div class="border-2 border-dashed border-green-500 flex-1 flex items-center justify-center">
-      <p class="text-neutral-600">Corpo - Conteúdo Principal</p>
+    <div class="flex-1 flex bg-white overflow-auto">
+      <!-- Régua de Horários -->
+      <ReguaHorarios />
+      
+      <!-- Grid de Agendamentos (7 colunas para os dias) -->
+      <div class="flex-1 flex">
+        <ItemAgendamento 
+          v-for="(dia, index) in agendamentoStore.diasSemana" 
+          :key="index" 
+          :data="dia" 
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -39,6 +49,8 @@
 import SemanaNavigator from './SemanaNavigator.vue'
 import ProfissionalInfo from './ProfissionalInfo.vue'
 import ListaDias from './ListaDias.vue'
+import ReguaHorarios from './ReguaHorarios.vue'
+import ItemAgendamento from './ItemAgendamento.vue'
 import BaseButton from '../BaseButton.vue'
 import { useAgendamentoStore } from '../../stores/useAgendamentoStore'
 
