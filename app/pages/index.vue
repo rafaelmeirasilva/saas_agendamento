@@ -1,9 +1,5 @@
 <template>
-  <div class="p-8 flex flex-col h-full">
-    <div class="flex items-center justify-between mb-6">
-      <h1 class="text-3xl font-bold text-neutral-900">Agendamentos</h1>
-    </div>
-    
+  <div class="p-4 flex flex-col h-full">
     <AgendamentoManager class="flex-1" />
   </div>
 </template>

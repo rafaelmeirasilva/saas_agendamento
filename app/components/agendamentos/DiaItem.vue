@@ -1,9 +1,9 @@
 <template>
-  <div class="flex flex-col items-center justify-center gap-1">
-    <span class="text-lg font-semibold text-neutral-900">
+  <div class="flex flex-col items-center justify-center gap-1 bg-white py-4 rounded-t-lg border-b-2 border-neutral-200">
+    <span class="text-2xl font-bold text-neutral-900">
       {{ numeroDia }}
     </span>
-    <span class="text-xs text-neutral-600 uppercase">
+    <span class="text-xs font-semibold text-neutral-500 uppercase tracking-wide">
       {{ diaSemanaAbreviado }}
     </span>
   </div>

@@ -1,30 +1,29 @@
 <template>
-  <div class="flex flex-col items-center gap-3">
+  <div class="flex items-center gap-3">
+    <!-- Botão voltar -->
+    <button
+      @click="agendamentoStore.voltarSemana()"
+      class="p-2 rounded-lg bg-white border border-neutral-300 hover:bg-neutral-100 hover:border-neutral-400 transition-all"
+      title="Semana anterior"
+    >
+      <ChevronLeftIcon class="w-5 h-5 text-neutral-600" />
+    </button>
+    
     <!-- Texto da semana -->
-    <div class="text-center">
-      <p class="text-sm font-medium text-neutral-700">
+    <div class="min-w-[120px] text-center">
+      <p class="text-base font-semibold text-neutral-900">
         {{ formatarPeriodoSemana }}
       </p>
     </div>
     
-    <!-- Botões de navegação -->
-    <div class="flex items-center gap-4">
-      <button
-        @click="agendamentoStore.voltarSemana()"
-        class="p-2 rounded-lg bg-white border border-neutral-300 hover:bg-neutral-50 hover:border-primary-500 transition-all shadow-sm"
-        title="Semana anterior"
-      >
-        <ChevronLeftIcon class="w-5 h-5 text-neutral-700" />
-      </button>
-      
-      <button
-        @click="agendamentoStore.avancarSemana()"
-        class="p-2 rounded-lg bg-white border border-neutral-300 hover:bg-neutral-50 hover:border-primary-500 transition-all shadow-sm"
-        title="Próxima semana"
-      >
-        <ChevronRightIcon class="w-5 h-5 text-neutral-700" />
-      </button>
-    </div>
+    <!-- Botão avançar -->
+    <button
+      @click="agendamentoStore.avancarSemana()"
+      class="p-2 rounded-lg bg-white border border-neutral-300 hover:bg-neutral-100 hover:border-neutral-400 transition-all"
+      title="Próxima semana"
+    >
+      <ChevronRightIcon class="w-5 h-5 text-neutral-600" />
+    </button>
   </div>
 </template>
 

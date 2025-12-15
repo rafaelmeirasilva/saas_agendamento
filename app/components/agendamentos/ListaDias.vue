@@ -1,14 +1,15 @@
 <template>
-  <div class="h-14 flex items-center rounded-lg py-3">
+  <div class="flex items-center">
     <!-- Espaçador à esquerda (mesma largura da régua) -->
     <div class="w-20 flex-shrink-0"></div>
     
     <!-- Dias da semana -->
-    <div class="flex-1 flex items-center justify-around">
+    <div class="flex-1 flex gap-1">
       <DiaItem 
         v-for="(dia, index) in diasSemana" 
         :key="index" 
-        :data="dia" 
+        :data="dia"
+        class="flex-1" 
       />
     </div>
   </div>

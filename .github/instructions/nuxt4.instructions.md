@@ -106,5 +106,212 @@ Ex.: `UserDTO.ts`, `ProductDTO.ts`
 
 **Sempre use imports explicitos para cada arquivo, evitando auto-imports.**
 
+---
+
+## 3) Pinia Store e DevTools
+
+### Configuração do Pinia
+
+O Pinia deve estar configurado no `nuxt.config.ts`:
+
+```typescript
+export default defineNuxtConfig({
+  modules: ['@pinia/nuxt'],
+  // ...
+})
+```
+
+### Plugin de Inicialização dos Stores
+
+Para garantir que o **Pinia DevTools** reconheça todos os stores, é necessário inicializá-los em um plugin client-side.
+
+**Arquivo:** `/app/plugins/initStores.client.ts`
+
+```typescript
+export default defineNuxtPlugin(async (nuxtApp) => {
+  // Inicializa todos os stores para que o Pinia DevTools possa reconhecê-los
+  const userStore = useUserStore()
+  const agendamentoStore = useAgendamentoStore()
+  // Adicione aqui outros stores conforme necessário
+  
+  // Aguarda o próximo tick para garantir que tudo está inicializado
+  await nextTick()
+  
+  const user = useSupabaseUser()
+
+  if (user.value) {
+    await userStore.fetchProfile()
+  }
+
+  // Observa mudanças no usuário
+  watch(user, async (newUser) => {
+    if (newUser) {
+      await userStore.fetchProfile()
+    } else {
+      userStore.clearProfile()
+    }
+  })
+})
+```
+
+### Por que isso é necessário?
+
+1. **Pinia DevTools**: O DevTools do Pinia só reconhece stores que foram inicializados antes dele carregar
+2. **Lazy Loading**: Stores em Nuxt são carregados apenas quando usados pela primeira vez
+3. **Solução**: Inicializar todos os stores em um plugin garante que eles estejam disponíveis para debug
+
+### Troubleshooting
+
+**Problema**: Pinia DevTools mostra "no data" ou stores não aparecem
+
+**Solução**:
+1. Verifique se todos os stores estão sendo inicializados no plugin
+2. Reinicie o servidor de desenvolvimento (`npm run dev`)
+3. Faça hard refresh no navegador (Ctrl+Shift+R)
+4. Verifique se `@pinia/nuxt` está instalado e configurado
+
+---
+
+## 4) Padrão de Logs para Console (Debug)
+
+Para facilitar o debug e tornar os logs mais didáticos e fáceis de identificar, siga este padrão:
+
+### Estrutura dos Logs
+
+**Formato:**
+```typescript
+console.log('[emoji] [Contexto] Mensagem descritiva')
+```
+
+### Emojis por Categoria
+
+#### **Inicialização e Setup**
+- 🔵 **Início de processos**: Quando um componente/função é inicializado
+- 🏁 **Finalização**: Quando um processo termina com sucesso
+- ⚙️ **Configuração**: Ajustes e configurações
+
+```typescript
+console.log('🔵 [AgendamentoManager] Iniciando...')
+console.log('⚙️ [Config] Configurando tema...')
+console.log('🏁 [Setup] Inicialização completa')
+```
+
+#### **Dados e Estados**
+- 📅 **Agendamentos/Datas**: Operações relacionadas a datas
+- 👤 **Usuário/Perfil**: Dados de usuário e autenticação
+- 🏥 **Store/Estado**: Mudanças de estado no store
+- 💾 **Cache**: Operações de cache (leitura/escrita)
+- 📦 **Dados carregados**: Quando dados são recebidos
+
+```typescript
+console.log('📅 [Store] Buscando agendamentos de 2025-12-14 até 2025-12-20')
+console.log('👤 [ProfissionalInfo] User ID:', userId)
+console.log('🏥 [Store] setProfissional chamado com ID:', id)
+console.log('💾 [Store] Usando agendamentos do cache')
+console.log('📦 [API] Profissionais carregados:', profissionais.length)
+```
+
+#### **Observadores (Watchers)**
+- 👁️ **Watch**: Quando um watcher detecta mudança
+
+```typescript
+console.log('👁️ [Watch profissionalId] Mudou para:', novoProfissionalId)
+console.log('👁️ [Watch semana] Nova semana selecionada')
+```
+
+#### **Status e Feedback**
+- ✅ **Sucesso**: Operação completada com sucesso
+- ⚠️ **Aviso**: Algo que merece atenção mas não é erro
+- ❌ **Erro**: Falhas e problemas
+- 🔄 **Processando**: Operação em andamento
+- 🗑️ **Remoção/Limpeza**: Quando algo é deletado ou limpo
+
+```typescript
+console.log('✅ [AgendamentoManager] Setando profissional ID:', profissional.id)
+console.warn('⚠️ [Store] Sem profissionalId definido')
+console.error('❌ [API] Erro ao buscar agendamentos:', error)
+console.log('🔄 [Upload] Processando arquivo...')
+console.log('🗑️ [Store] Cache limpo')
+```
+
+#### **Navegação e UI**
+- 🔀 **Navegação**: Mudanças de rota/página
+- 🎨 **UI/Visual**: Mudanças visuais
+- 🖱️ **Interação**: Cliques e eventos do usuário
+
+```typescript
+console.log('🔀 [Router] Navegando para /agendamentos')
+console.log('🎨 [Theme] Tema alterado para dark')
+console.log('🖱️ [Click] Botão Novo clicado')
+```
+
+### Exemplos Práticos
+
+#### **Componente AgendamentoManager**
+```typescript
+onMounted(async () => {
+  console.log('🔵 [AgendamentoManager] Iniciando...')
+  
+  await fetchProfissionais()
+  console.log('📦 [AgendamentoManager] Profissionais carregados:', profissionais.value.length)
+  
+  setTimeout(() => {
+    console.log('🔵 [AgendamentoManager] Definindo profissional...')
+    
+    const userId = userStore.profile?.id
+    console.log('👤 [AgendamentoManager] User ID:', userId)
+    
+    if (profissional) {
+      console.log('✅ [AgendamentoManager] Setando profissional ID:', profissional.id)
+      agendamentoStore.setProfissional(profissional.id)
+    } else {
+      console.error('❌ [AgendamentoManager] Nenhum profissional disponível')
+    }
+  }, 100)
+})
+```
+
+#### **Store com Cache**
+```typescript
+const carregarAgendamentosSemana = async () => {
+  console.log('📅 [Store] carregarAgendamentosSemana chamado')
+  
+  const cacheKey = `${profissionalId.value}-${dataInicio}-${dataFim}`
+  
+  if (cacheAgendamentos.value.has(cacheKey)) {
+    console.log('💾 [Store] Usando agendamentos do cache:', cacheKey)
+    agendamentos.value = cacheAgendamentos.value.get(cacheKey)!
+    return
+  }
+  
+  console.log('📅 [Store] Buscando agendamentos de', dataInicio, 'até', dataFim)
+  
+  const resultado = await fetchAgendamentosPorProfissional(profissionalId.value, dataInicio, dataFim)
+  
+  console.log('✅ [Store] Agendamentos recebidos:', resultado.length)
+  console.log('💾 [Store] Agendamentos salvos no cache:', cacheKey)
+}
+```
+
+### Boas Práticas
+
+1. **Sempre inclua o contexto**: `[NomeDoComponente]` ou `[NomeDaFunção]`
+2. **Seja descritivo**: Explique o que está acontecendo
+3. **Use emojis consistentes**: Mesma categoria = mesmo emoji
+4. **Remova logs em produção**: Use apenas em desenvolvimento
+5. **Hierarquia de logs**:
+   - `console.log()` → informações normais
+   - `console.warn()` → avisos (ainda com emoji)
+   - `console.error()` → erros críticos (ainda com emoji)
+
+### Dica: Filtrar logs no DevTools
+
+No console do navegador, você pode filtrar por emoji ou contexto:
+- Buscar `📅` → mostra apenas logs de agendamentos
+- Buscar `[Store]` → mostra apenas logs do store
+- Buscar `✅` → mostra apenas sucessos
+
+---
+
 
 
