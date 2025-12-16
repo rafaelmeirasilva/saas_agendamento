@@ -42,6 +42,8 @@ const formatarPeriodoSemana = computed(() => {
   const primeiroDia = dias[0]
   const ultimoDia = dias[dias.length - 1]
   
+  if (!primeiroDia || !ultimoDia) return ''
+  
   const formatarData = (data: Date) => {
     const dia = data.getDate().toString().padStart(2, '0')
     const mes = (data.getMonth() + 1).toString().padStart(2, '0')

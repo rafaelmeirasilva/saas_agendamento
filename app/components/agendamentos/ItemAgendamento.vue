@@ -37,9 +37,17 @@ const agendamentoStore = useAgendamentoStore()
 
 // Converte string de data/hora do banco para Date
 const criarDateTime = (data: string, hora: string): Date => {
-  const [ano, mes, dia] = data.split('-').map(Number)
-  const [h, m, s] = hora.split(':').map(Number)
-  return new Date(ano, mes - 1, dia, h, m, s || 0)
+  const dataPartes = data.split('-').map(Number)
+  const ano = dataPartes[0] || 0
+  const mes = dataPartes[1] || 0
+  const dia = dataPartes[2] || 0
+  
+  const horaPartes = hora.split(':').map(Number)
+  const h = horaPartes[0] || 0
+  const m = horaPartes[1] || 0
+  const s = horaPartes[2] || 0
+  
+  return new Date(ano, mes - 1, dia, h, m, s)
 }
 
 // Determina o tipo de agendamento baseado no título

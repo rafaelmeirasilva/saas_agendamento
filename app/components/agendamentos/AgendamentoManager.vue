@@ -82,14 +82,14 @@ onMounted(async () => {
       if (profissional) {
         console.log('✅ [AgendamentoManager] Setando profissional ID:', profissional.profissional_id)
         agendamentoStore.setProfissional(profissional.profissional_id)
-      } else if (profissionais.value.length > 0) {
+      } else if (profissionais.value.length > 0 && profissionais.value[0]) {
         // Fallback: usar o primeiro profissional da lista
         console.log('⚠️ [AgendamentoManager] Usando primeiro profissional da lista:', profissionais.value[0].profissional_id)
         agendamentoStore.setProfissional(profissionais.value[0].profissional_id)
       } else {
         console.error('❌ [AgendamentoManager] Nenhum profissional disponível')
       }
-    } else if (profissionais.value.length > 0) {
+    } else if (profissionais.value.length > 0 && profissionais.value[0]) {
       // Se não tiver usuário logado, usar o primeiro
       console.log('⚠️ [AgendamentoManager] Sem userId, usando primeiro profissional:', profissionais.value[0].profissional_id)
       agendamentoStore.setProfissional(profissionais.value[0].profissional_id)

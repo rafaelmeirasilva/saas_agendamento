@@ -80,8 +80,8 @@ export const useAgendamentoStore = defineStore('agendamento', () => {
       return `${ano}-${mes}-${dia}`
     }
     
-    const dataInicio = formatarData(dias[0])
-    const dataFim = formatarData(dias[dias.length - 1])
+    const dataInicio = formatarData(dias[0]!)
+    const dataFim = formatarData(dias[dias.length - 1]!)
     
     // Criar chave única para o cache
     const cacheKey = `${profissionalId.value}-${dataInicio}-${dataFim}`
