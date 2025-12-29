@@ -40,9 +40,9 @@
           <span class="ml-2 text-sm text-neutral-700">Lembrar-me</span>
         </label>
 
-        <a href="#" class="text-sm text-primary-600 hover:text-primary-700">
+        <NuxtLink to="/esqueci-senha" class="text-sm text-primary-600 hover:text-primary-700">
           Esqueceu a senha?
-        </a>
+        </NuxtLink>
       </div>
 
       <BaseButton

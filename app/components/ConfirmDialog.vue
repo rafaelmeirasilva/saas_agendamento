@@ -5,13 +5,14 @@
     size="sm"
     :confirmText="confirmText"
     :cancelText="cancelText"
-    confirmVariant="danger"
+    :confirmVariant="showCancel ? 'danger' : 'primary'"
+    :showCancelButton="showCancel"
     :loading="loading"
     @close="handleCancel"
     @confirm="handleConfirm"
     @cancel="handleCancel"
   >
-    <p class="text-neutral-600">{{ message }}</p>
+    <p class="text-neutral-600 whitespace-pre-line">{{ message }}</p>
   </BaseModal>
 </template>
 
@@ -23,13 +24,15 @@ interface Props {
   loading?: boolean
   confirmText?: string
   cancelText?: string
+  showCancel?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   title: 'Confirmar ação',
   loading: false,
   confirmText: 'Confirmar',
-  cancelText: 'Cancelar'
+  cancelText: 'Cancelar',
+  showCancel: true
 })
 
 const emit = defineEmits<{

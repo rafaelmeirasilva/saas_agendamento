@@ -17,7 +17,8 @@
       :fim="slot.fim"
       :titulo="slot.titulo"
       :descricao="slot.descricao"
-      :tipo="slot.tipo"
+      :cor="slot.cor"
+      @click="handleSlotClick(slot)"
     />
   </div>
 </template>
@@ -35,6 +36,10 @@ interface Props {
 const props = defineProps<Props>()
 const agendamentoStore = useAgendamentoStore()
 
+const emit = defineEmits<{
+  editarAgendamento: [agendamento: Agendamento]
+}>()
+
 // Converte string de data/hora do banco para Date
 const criarDateTime = (data: string, hora: string): Date => {
   const dataPartes = data.split('-').map(Number)
@@ -50,35 +55,28 @@ const criarDateTime = (data: string, hora: string): Date => {
   return new Date(ano, mes - 1, dia, h, m, s)
 }
 
-// Determina o tipo de agendamento baseado no título
-const getTipo = (agendamento: Agendamento): 'consulta' | 'retorno' | 'avaliacao' | 'terapia' | 'cirurgia' | 'reuniao' | 'exame' => {
-  const titulo = (agendamento.titulo || '').toLowerCase()
-  
-  if (titulo.includes('retorno')) return 'retorno'
-  if (titulo.includes('avalia')) return 'avaliacao'
-  if (titulo.includes('terapia') || titulo.includes('fisio')) return 'terapia'
-  if (titulo.includes('cirurgia')) return 'cirurgia'
-  if (titulo.includes('reuni')) return 'reuniao'
-  if (titulo.includes('exame')) return 'exame'
-  
-  return 'consulta' // padrão
-}
-
 // Filtra agendamentos do dia atual
 const agendamentosDoDia = computed(() => {
   const dataFormatada = `${props.data.getFullYear()}-${(props.data.getMonth() + 1).toString().padStart(2, '0')}-${props.data.getDate().toString().padStart(2, '0')}`
   
   return agendamentoStore.agendamentos
-    .filter(ag => ag.data === dataFormatada)
+    .filter(ag => ag.data === dataFormatada && !ag.cancelado)
     .filter(ag => ag.hora_inicio && ag.hora_final) // Garantir que tem horários
     .map(ag => ({
+      agendamento: ag, // Adicionar referência ao agendamento original
       inicio: criarDateTime(ag.data!, ag.hora_inicio!),
       fim: criarDateTime(ag.data!, ag.hora_final!),
       titulo: ag.titulo || 'Sem título',
       descricao: ag.descricao || undefined,
-      tipo: getTipo(ag)
+      cor: ag.cor || '#DBE9FE'
     }))
     .sort((a, b) => a.inicio.getTime() - b.inicio.getTime())
 })
+
+// Handler de click no slot
+const handleSlotClick = (slot: any) => {
+  console.log('🖱️ [ItemAgendamento] Slot clicado, emitindo agendamento:', slot.agendamento.id)
+  emit('editarAgendamento', slot.agendamento)
+}
 </script>
 

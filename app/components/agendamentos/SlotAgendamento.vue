@@ -1,16 +1,24 @@
 <template>
   <div 
-    class="rounded-lg px-3 py-2 overflow-hidden cursor-pointer transition-all duration-200 flex flex-col shadow-sm border-l-4"
-    :class="[corClasses.bg, corClasses.hover, corClasses.border, corClasses.shadow]"
-    :style="{ position: 'absolute', top: `${posicaoTopAjustada}px`, left: '8px', right: '8px', height: `${alturaComMargem}px` }"
+    class="rounded-lg px-3 py-2 overflow-hidden cursor-pointer transition-all duration-200 flex flex-col shadow-sm hover:shadow-md hover:scale-[1.02]"
+    :style="{ 
+      position: 'absolute', 
+      top: `${posicaoTopAjustada}px`, 
+      left: '8px', 
+      right: '8px', 
+      height: `${alturaComMargem}px`,
+      backgroundColor: cor,
+      color: corTexto
+    }"
+    @click="handleClick"
   >
-    <div class="text-sm font-semibold truncate" :class="corClasses.titulo">
+    <div class="text-sm font-semibold truncate">
       {{ titulo }}
     </div>
-    <div class="text-xs mt-0.5 truncate font-medium" :class="corClasses.horario">
+    <div class="text-xs mt-0.5 truncate font-medium opacity-90">
       {{ horarioFormatado }}
     </div>
-    <div v-if="mostrarDescricao && descricao" class="text-xs mt-1 line-clamp-2" :class="corClasses.descricao">
+    <div v-if="mostrarDescricao && descricao" class="text-xs mt-1 line-clamp-2 opacity-80">
       {{ descricao }}
     </div>
   </div>
@@ -19,19 +27,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-type TipoAgendamento = 'consulta' | 'retorno' | 'avaliacao' | 'terapia' | 'cirurgia' | 'reuniao' | 'exame'
-
 interface Props {
   inicio: Date
   fim: Date
   titulo: string
   descricao?: string
-  tipo?: TipoAgendamento  // Tipo do agendamento para definir cor
+  cor?: string  // Cor em hexadecimal
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  tipo: 'consulta'
+  cor: '#DBE9FE'
 })
+
+const emit = defineEmits<{
+  click: []
+}>()
 
 // Altura de cada hora na régua (deve ser igual ao h-16 = 64px)
 const ALTURA_POR_HORA = 64
@@ -88,74 +98,24 @@ const horarioFormatado = computed(() => {
   return `${horaInicio}:${minutoInicio} - ${horaFim}:${minutoFim}`
 })
 
-// Define classes de cor baseadas no tipo de agendamento
-const corClasses = computed(() => {
-  const cores = {
-    consulta: {
-      bg: 'bg-blue-100',
-      hover: 'hover:bg-blue-200',
-      border: 'border-blue-400',
-      shadow: 'hover:shadow-md',
-      titulo: 'text-blue-900',
-      horario: 'text-blue-700',
-      descricao: 'text-blue-600'
-    },
-    retorno: {
-      bg: 'bg-purple-100',
-      hover: 'hover:bg-purple-200',
-      border: 'border-purple-400',
-      shadow: 'hover:shadow-md',
-      titulo: 'text-purple-900',
-      horario: 'text-purple-700',
-      descricao: 'text-purple-600'
-    },
-    avaliacao: {
-      bg: 'bg-emerald-100',
-      hover: 'hover:bg-emerald-200',
-      border: 'border-emerald-400',
-      shadow: 'hover:shadow-md',
-      titulo: 'text-emerald-900',
-      horario: 'text-emerald-700',
-      descricao: 'text-emerald-600'
-    },
-    terapia: {
-      bg: 'bg-cyan-100',
-      hover: 'hover:bg-cyan-200',
-      border: 'border-cyan-400',
-      shadow: 'hover:shadow-md',
-      titulo: 'text-cyan-900',
-      horario: 'text-cyan-700',
-      descricao: 'text-cyan-600'
-    },
-    cirurgia: {
-      bg: 'bg-rose-100',
-      hover: 'hover:bg-rose-200',
-      border: 'border-rose-400',
-      shadow: 'hover:shadow-md',
-      titulo: 'text-rose-900',
-      horario: 'text-rose-700',
-      descricao: 'text-rose-600'
-    },
-    reuniao: {
-      bg: 'bg-amber-100',
-      hover: 'hover:bg-amber-200',
-      border: 'border-amber-400',
-      shadow: 'hover:shadow-md',
-      titulo: 'text-amber-900',
-      horario: 'text-amber-700',
-      descricao: 'text-amber-600'
-    },
-    exame: {
-      bg: 'bg-indigo-100',
-      hover: 'hover:bg-indigo-200',
-      border: 'border-indigo-400',
-      shadow: 'hover:shadow-md',
-      titulo: 'text-indigo-900',
-      horario: 'text-indigo-700',
-      descricao: 'text-indigo-600'
-    }
-  }
+// Calcular cor do texto baseada no brilho da cor de fundo
+const corTexto = computed(() => {
+  // Converter hex para RGB
+  const hex = props.cor.replace('#', '')
+  const r = parseInt(hex.substring(0, 2), 16)
+  const g = parseInt(hex.substring(2, 4), 16)
+  const b = parseInt(hex.substring(4, 6), 16)
   
-  return cores[props.tipo] || cores.consulta
+  // Calcular luminosidade (fórmula padrão)
+  const luminosidade = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+
+// Handler de click
+const handleClick = () => {
+  console.log('🖱️ [SlotAgendamento] Slot clicado')
+  emit('click')
+}
+  
+  // Se cor for clara, usar texto escuro; se escura, usar texto claro
+  return luminosidade > 0.5 ? '#1f2937' : '#ffffff'
 })
 </script>

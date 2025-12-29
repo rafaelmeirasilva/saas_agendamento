@@ -11,4 +11,5 @@ export interface Agendamento {
   descricao: string | null
   cancelado: boolean | null
   cancelado_as: string | null
+  cor: string | null  // Cor em hexadecimal (ex: #DBE9FE)
 }

@@ -14,11 +14,48 @@
       
       <!-- Direita: Botão Novo -->
       <div class="flex-1 flex justify-end">
-        <BaseButton variant="primary" size="md">
+        <BaseButton variant="primary" size="md" @click="abrirModalNovoAgendamento">
           Novo
         </BaseButton>
       </div>
     </div>
+    
+    <!-- Modal de Novo Agendamento -->
+    <NovoAgendamentoModal
+      :isOpen="modalNovoAgendamentoAberto"
+      :profissionalId="agendamentoStore.profissionalId"
+      :profissionalNome="profissionalAtual?.profissional_nome"
+      :profissionalEspecialidade="profissionalAtual?.especialidade"
+      :diasSemana="agendamentoStore.diasSemana"
+      :clientes="clientes"
+      :agendamentos="agendamentoStore.agendamentos"
+      @close="fecharModalNovoAgendamento"
+      @save="handleSalvarAgendamento"
+    />
+    
+    <!-- Modal de Editar Agendamento -->
+    <EditarAgendamentoModal
+      :isOpen="modalEditarAgendamentoAberto"
+      :agendamento="agendamentoSelecionado"
+      :profissionalNome="profissionalAtual?.profissional_nome"
+      :profissionalEspecialidade="profissionalAtual?.especialidade"
+      :clientes="clientes"
+      @close="fecharModalEditarAgendamento"
+      @save="handleEditarAgendamento"
+      @cancel="handleCancelarAgendamento"
+    />
+    
+    <!-- Confirmação de Cancelamento -->
+    <ConfirmDialog
+      :isOpen="modalConfirmarCancelamento"
+      title="Cancelar Agendamento"
+      :message="`Tem certeza que deseja cancelar o agendamento '${agendamentoSelecionado?.titulo || 'Sem título'}'? Esta ação não pode ser desfeita. O agendamento será marcado como cancelado.`"
+      confirmText="Sim, Cancelar"
+      cancelText="Não, Manter"
+      @confirm="confirmarCancelamento"
+      @cancel="modalConfirmarCancelamento = false"
+      @close="modalConfirmarCancelamento = false"
+    />
     
     <!-- Header de Dias + Corpo com Grid -->
     <div class="flex flex-col">
@@ -35,7 +72,8 @@
           <ItemAgendamento 
             v-for="(dia, index) in agendamentoStore.diasSemana" 
             :key="index" 
-            :data="dia" 
+            :data="dia"
+            @editarAgendamento="abrirModalEditarAgendamento"
           />
         </div>
       </div>
@@ -44,27 +82,183 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import SemanaNavigator from './SemanaNavigator.vue'
 import ProfissionalInfo from './ProfissionalInfo.vue'
 import ListaDias from './ListaDias.vue'
 import ReguaHorarios from './ReguaHorarios.vue'
 import ItemAgendamento from './ItemAgendamento.vue'
+import NovoAgendamentoModal from './NovoAgendamentoModal.vue'
+import EditarAgendamentoModal from './EditarAgendamentoModal.vue'
+import ConfirmDialog from '../ConfirmDialog.vue'
 import BaseButton from '../BaseButton.vue'
 import { useAgendamentoStore } from '../../stores/useAgendamentoStore'
 import { useUserStore } from '../../stores/useUserStore'
 import { useProfissionais } from '../../composables/useProfissionais'
+import { useClientes } from '../../composables/useClientes'
+import { useAgendamentos } from '../../composables/useAgendamentos'
+import { useNotification } from '../../composables/useNotification'
+import type { Agendamento } from '../../../shared/types/Agendamento'
 
 const agendamentoStore = useAgendamentoStore()
 const userStore = useUserStore()
 const { profissionais, fetchProfissionais } = useProfissionais()
+const { clientes, fetchClientes } = useClientes()
+const { addAgendamento, updateAgendamento, cancelarAgendamento } = useAgendamentos()
+const { showSuccess, showError } = useNotification()
+
+// Estado dos modais
+const modalNovoAgendamentoAberto = ref(false)
+const modalEditarAgendamentoAberto = ref(false)
+const agendamentoSelecionado = ref<Agendamento | null>(null)
+const modalConfirmarCancelamento = ref(false)
+
+// Profissional atual (computed para usar no modal)
+const profissionalAtual = computed(() => {
+  if (!agendamentoStore.profissionalId || profissionais.value.length === 0) {
+    return null
+  }
+  return profissionais.value.find(p => p.profissional_id === agendamentoStore.profissionalId) || null
+})
+
+// Funções do modal
+const abrirModalNovoAgendamento = () => {
+  console.log('🖱️ [AgendamentoManager] Botão Novo clicado')
+  console.log('👤 [AgendamentoManager] Profissional atual:', profissionalAtual.value)
+  modalNovoAgendamentoAberto.value = true
+}
+
+const fecharModalNovoAgendamento = () => {
+  console.log('🔵 [AgendamentoManager] Fechando modal')
+  modalNovoAgendamentoAberto.value = false
+}
+
+// Funções do modal de edição
+const abrirModalEditarAgendamento = (agendamento: Agendamento) => {
+  console.log('🖱️ [AgendamentoManager] Abrindo modal de edição para:', agendamento.id)
+  agendamentoSelecionado.value = agendamento
+  modalEditarAgendamentoAberto.value = true
+}
+
+const fecharModalEditarAgendamento = () => {
+  console.log('🔵 [AgendamentoManager] Fechando modal de edição')
+  modalEditarAgendamentoAberto.value = false
+  agendamentoSelecionado.value = null
+}
+
+const handleSalvarAgendamento = async (data: any) => {
+  console.log('💾 [AgendamentoManager] Salvando agendamento:', data)
+  
+  try {
+    // Validar dados obrigatórios
+    if (!data.profissionalId || !data.clienteId || !data.data || !data.horaInicio || !data.horaFim || !data.titulo) {
+      console.error('❌ [AgendamentoManager] Dados incompletos')
+      return
+    }
+
+    // Chamar função de adicionar agendamento
+    const novoAgendamento = await addAgendamento({
+      profissional_id: data.profissionalId,
+      cliente_id: parseInt(data.clienteId, 10),
+      data: data.data,
+      hora_inicio: data.horaInicio,
+      hora_final: data.horaFim,
+      titulo: data.titulo,
+      descricao: data.descricao || undefined,
+      cor: data.cor
+    })
+
+    console.log('✅ [AgendamentoManager] Agendamento criado:', novoAgendamento)
+    showSuccess('Agendamento criado com sucesso!')
+
+    // Recarregar agendamentos do store
+    await agendamentoStore.carregarAgendamentosSemana(true)
+
+    // Fechar modal
+    fecharModalNovoAgendamento()
+  } catch (err: any) {
+    console.error('❌ [AgendamentoManager] Erro ao salvar agendamento:', err)
+    showError('Erro ao criar agendamento. Tente novamente.')
+  }
+}
+
+// Handler de editar agendamento
+const handleEditarAgendamento = async (data: { titulo: string, descricao?: string, cor: string }) => {
+  console.log('💾 [AgendamentoManager] Editando agendamento:', agendamentoSelecionado.value?.id, data)
+  
+  try {
+    if (!agendamentoSelecionado.value?.id) {
+      console.error('❌ [AgendamentoManager] Agendamento não selecionado')
+      return
+    }
+
+    // Chamar função de atualizar agendamento
+    await updateAgendamento(agendamentoSelecionado.value.id, {
+      titulo: data.titulo,
+      descricao: data.descricao,
+      cor: data.cor
+    })
+
+    console.log('✅ [AgendamentoManager] Agendamento atualizado')
+    showSuccess('Agendamento atualizado com sucesso!')
+
+    // Recarregar agendamentos do store
+    await agendamentoStore.carregarAgendamentosSemana(true)
+
+    // Fechar modal
+    fecharModalEditarAgendamento()
+  } catch (err: any) {
+    console.error('❌ [AgendamentoManager] Erro ao editar agendamento:', err)
+    showError('Erro ao editar agendamento. Tente novamente.')
+  }
+}
+
+// Handler de cancelar agendamento (abre confirmação)
+const handleCancelarAgendamento = () => {
+  console.log('⚠️ [AgendamentoManager] Solicitando confirmação de cancelamento:', agendamentoSelecionado.value?.id)
+  modalConfirmarCancelamento.value = true
+}
+
+// Handler de confirmação de cancelamento
+const confirmarCancelamento = async () => {
+  console.log('🗑️ [AgendamentoManager] Cancelando agendamento:', agendamentoSelecionado.value?.id)
+  
+  try {
+    if (!agendamentoSelecionado.value?.id) {
+      console.error('❌ [AgendamentoManager] Agendamento não selecionado')
+      return
+    }
+
+    // Chamar função de cancelar agendamento
+    await cancelarAgendamento(agendamentoSelecionado.value.id)
+
+    console.log('✅ [AgendamentoManager] Agendamento cancelado')
+    showSuccess('Agendamento cancelado com sucesso!')
+
+    // Recarregar agendamentos do store
+    await agendamentoStore.carregarAgendamentosSemana(true)
+
+    // Fechar modais
+    modalConfirmarCancelamento.value = false
+    fecharModalEditarAgendamento()
+  } catch (err: any) {
+    console.error('❌ [AgendamentoManager] Erro ao cancelar agendamento:', err)
+    showError('Erro ao cancelar agendamento. Tente novamente.')
+  }
+}
 
 // Inicializar profissional
 onMounted(async () => {
   console.log('🔵 [AgendamentoManager] Iniciando...')
   
-  await fetchProfissionais()
+  // Buscar profissionais e clientes em paralelo
+  await Promise.all([
+    fetchProfissionais(),
+    fetchClientes()
+  ])
+  
   console.log('🔵 [AgendamentoManager] Profissionais carregados:', profissionais.value)
+  console.log('📦 [AgendamentoManager] Clientes carregados:', clientes.value.length)
   
   // Timeout para garantir que o profissional seja carregado
   setTimeout(() => {

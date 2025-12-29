@@ -78,7 +78,7 @@ const toggleMenu = () => {
 }
 
 const handlePerfil = () => {
-  console.log('Navegar para perfil')
+  navigateTo('/perfil')
   isOpen.value = false
 }
 
