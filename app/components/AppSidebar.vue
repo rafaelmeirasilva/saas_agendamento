@@ -73,15 +73,17 @@
           <span v-if="!isCollapsed">Profissionais</span>
         </NuxtLink>
 
-        <NuxtLink
-          v-if="isAdmin"
-          to="/admin"
-          :class="['flex items-center gap-3 py-2 text-sm font-medium rounded-lg text-neutral-700 hover:bg-primary-50 hover:text-primary-700 transition-colors', isCollapsed ? 'justify-center px-2' : 'px-3']"
-          :title="isCollapsed ? 'Administração' : ''"
-        >
-          <ShieldCheckIcon class="w-5 h-5 flex-shrink-0" />
-          <span v-if="!isCollapsed">Administração</span>
-        </NuxtLink>
+        <ClientOnly>
+          <NuxtLink
+            v-if="isAdmin"
+            to="/admin"
+            :class="['flex items-center gap-3 py-2 text-sm font-medium rounded-lg text-neutral-700 hover:bg-primary-50 hover:text-primary-700 transition-colors', isCollapsed ? 'justify-center px-2' : 'px-3']"
+            :title="isCollapsed ? 'Administração' : ''"
+          >
+            <ShieldCheckIcon class="w-5 h-5 flex-shrink-0" />
+            <span v-if="!isCollapsed">Administração</span>
+          </NuxtLink>
+        </ClientOnly>
       </div>
     </nav>
 
